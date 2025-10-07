@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Hostels - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-building"></i> Hostels
+        </h1>
+        <p class="lead">Manage and view all hostels in the system.</p>
+    </div>
+</div>
+
+<!-- Hostels List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> All Hostels
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if hostels %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Location</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for hostel in hostels %}
+                            <tr>
+                                <td>{{ hostel.hostel_id }}</td>
+                                <td>
+                                    <strong>{{ hostel.name }}</strong>
+                                </td>
+                                <td>{{ hostel.location }}</td>
+                                <td>{{ hostel.created_at.strftime('%Y-%m-%d') if hostel.created_at else 'N/A' }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('main.rooms', hostel_id=hostel.hostel_id) }}" 
+                                           class="btn btn-sm btn-info">
+                                            <i class="fas fa-bed"></i> View Rooms
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-secondary" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#hostelModal{{ hostel.hostel_id }}">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No hostels found</h5>
+                    <p class="text-muted">Hostels will appear here once they are created.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hostel Details Modals -->
+{% for hostel in hostels %}
+<div class="modal fade" id="hostelModal{{ hostel.hostel_id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-building"></i> {{ hostel.name }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Hostel Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>ID:</strong></td>
+                                <td>{{ hostel.hostel_id }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Name:</strong></td>
+                                <td>{{ hostel.name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Location:</strong></td>
+                                <td>{{ hostel.location }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Created:</strong></td>
+                                <td>{{ hostel.created_at.strftime('%Y-%m-%d %H:%M') if hostel.created_at else 'N/A' }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="{{ url_for('main.rooms', hostel_id=hostel.hostel_id) }}" 
+                   class="btn btn-primary">
+                    <i class="fas fa-bed"></i> View Rooms
+                </a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Database Information -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-database"></i> Database Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Database Features Used:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Normalized Schema (3NF+)</li>
+                            <li><i class="fas fa-check text-success"></i> Primary Key Constraints</li>
+                            <li><i class="fas fa-check text-success"></i> Indexed Queries</li>
+                            <li><i class="fas fa-check text-success"></i> Optimized Joins</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Query Optimization:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Index on hostel_id</li>
+                            <li><i class="fas fa-check text-success"></i> Index on name field</li>
+                            <li><i class="fas fa-check text-success"></i> Index on location field</li>
+                            <li><i class="fas fa-check text-success"></i> Composite indexes</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add some interactivity
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add click handlers for better UX
+        const tableRows = document.querySelectorAll('tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('click', function() {
+                // Highlight selected row
+                tableRows.forEach(r => r.classList.remove('table-active'));
+                this.classList.add('table-active');
+            });
+        });
+    });
+</script>
+{% endblock %}

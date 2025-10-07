@@ -1,0 +1,19 @@
+# Hostel Management System Dependencies
+# Python packages required for the Flask application
+
+# Web Framework
+Flask==2.3.3
+Werkzeug==2.3.7
+
+# Database
+psycopg2-binary==2.9.7
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# Development Dependencies
+pytest==7.4.2
+pytest-flask==1.2.0
+
+# Production Dependencies (optional)
+gunicorn==21.2.0

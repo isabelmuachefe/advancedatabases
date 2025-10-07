@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Bookings - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-list"></i> Bookings
+        </h1>
+        <p class="lead">View and manage all room bookings in the system.</p>
+    </div>
+</div>
+
+<!-- Bookings List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> All Bookings
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Student</th>
+                                <th>Hostel</th>
+                                <th>Room</th>
+                                <th>Date Booked</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                            <tr>
+                                <td>{{ booking.booking_id }}</td>
+                                <td>
+                                    <strong>{{ booking.student_name }}</strong><br>
+                                    <small class="text-muted">{{ booking.student_no }}</small>
+                                </td>
+                                <td>{{ booking.hostel_name }}</td>
+                                <td>{{ booking.room_number }}</td>
+                                <td>{{ booking.date_booked_str or (booking.date_booked.strftime('%Y-%m-%d %H:%M') if booking.date_booked else 'N/A') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if booking.status == 'active' else 'danger' if booking.status == 'cancelled' else 'info' }}">
+                                        {{ booking.status.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        {% if booking.status == 'active' %}
+                                        <form method="POST" action="{{ url_for('main.cancel_booking', booking_id=booking.booking_id) }}" 
+                                              style="display: inline;" 
+                                              onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-muted">No actions</span>
+                                        {% endif %}
+                                        <button type="button" class="btn btn-sm btn-info" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#bookingModal{{ booking.booking_id }}">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No bookings found</h5>
+                    <p class="text-muted">Bookings will appear here once they are created.</p>
+                    <a href="{{ url_for('main.book') }}" class="btn btn-primary">
+                        <i class="fas fa-calendar-plus"></i> Create First Booking
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking Details Modals -->
+{% for booking in bookings %}
+<div class="modal fade" id="bookingModal{{ booking.booking_id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar"></i> Booking #{{ booking.booking_id }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Booking Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Booking ID:</strong></td>
+                                <td>{{ booking.booking_id }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Student:</strong></td>
+                                <td>{{ booking.student_name }} ({{ booking.student_no }})</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hostel:</strong></td>
+                                <td>{{ booking.hostel_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Room:</strong></td>
+                                <td>{{ booking.room_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date Booked:</strong></td>
+                                <td>{{ booking.date_booked_str or (booking.date_booked.strftime('%Y-%m-%d %H:%M') if booking.date_booked else 'N/A') }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Status:</strong></td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if booking.status == 'active' else 'danger' if booking.status == 'cancelled' else 'info' }}">
+                                        {{ booking.status.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                {% if booking.status == 'active' %}
+                <form method="POST" action="{{ url_for('main.cancel_booking', booking_id=booking.booking_id) }}" 
+                      style="display: inline;" 
+                      onsubmit="return confirm('Are you sure you want to cancel this booking?')">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times"></i> Cancel Booking
+                    </button>
+                </form>
+                {% endif %}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Booking Statistics -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar"></i> Booking Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h4 text-primary">{{ bookings|length }}</div>
+                            <div class="text-muted">Total Bookings</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h4 text-success">{{ bookings|selectattr('status', 'equalto', 'active')|list|length }}</div>
+                            <div class="text-muted">Active Bookings</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h4 text-danger">{{ bookings|selectattr('status', 'equalto', 'cancelled')|list|length }}</div>
+                            <div class="text-muted">Cancelled Bookings</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <div class="h4 text-info">{{ bookings|selectattr('status', 'equalto', 'completed')|list|length }}</div>
+                            <div class="text-muted">Completed Bookings</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Database Features Information -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-database"></i> Database Features
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Transaction Control:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> ACID Properties</li>
+                            <li><i class="fas fa-check text-success"></i> Concurrency Control</li>
+                            <li><i class="fas fa-check text-success"></i> Lock Management</li>
+                            <li><i class="fas fa-check text-success"></i> Rollback on Error</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Stored Procedures:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> <code>create_booking()</code></li>
+                            <li><i class="fas fa-check text-success"></i> <code>release_room()</code></li>
+                            <li><i class="fas fa-check text-success"></i> Data Validation</li>
+                            <li><i class="fas fa-check text-success"></i> Error Handling</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Triggers & Constraints:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Auto-update Available Beds</li>
+                            <li><i class="fas fa-check text-success"></i> Audit Logging</li>
+                            <li><i class="fas fa-check text-success"></i> Foreign Key Constraints</li>
+                            <li><i class="fas fa-check text-success"></i> Status Validation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add some interactivity
+        const tableRows = document.querySelectorAll('tbody tr');
+        tableRows.forEach(row => {
+            row.addEventListener('click', function() {
+                // Highlight selected row
+                tableRows.forEach(r => r.classList.remove('table-active'));
+                this.classList.add('table-active');
+            });
+        });
+        
+        // Add confirmation for cancel actions
+        const cancelButtons = document.querySelectorAll('button[type="submit"]');
+        cancelButtons.forEach(button => {
+            if (button.textContent.includes('Cancel')) {
+                button.addEventListener('click', function(e) {
+                    if (!confirm('Are you sure you want to cancel this booking?')) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

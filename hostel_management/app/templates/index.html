@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-home"></i> UNAM Hostel Management System
+        </h1>
+        <p class="lead">Advanced database management system with PostgreSQL, Flask, and graph theory integration.</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <i class="fas fa-building fa-2x mb-2"></i>
+                <div class="stats-number">{{ stats.total_hostels or 0 }}</div>
+                <div>Total Hostels</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <i class="fas fa-bed fa-2x mb-2"></i>
+                <div class="stats-number">{{ stats.available_rooms or 0 }}</div>
+                <div>Available Rooms</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-check fa-2x mb-2"></i>
+                <div class="stats-number">{{ stats.recent_bookings or 0 }}</div>
+                <div>Recent Bookings</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-line fa-2x mb-2"></i>
+                <div class="stats-number">{{ stats.total_rooms or 0 }}</div>
+                <div>Total Rooms</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.register') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-user-plus"></i> Register Student
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.book') }}" class="btn btn-success w-100">
+                            <i class="fas fa-calendar-plus"></i> Book Room
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.rooms') }}" class="btn btn-info w-100">
+                            <i class="fas fa-bed"></i> View Rooms
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{{ url_for('main.graph') }}" class="btn btn-warning w-100">
+                            <i class="fas fa-project-diagram"></i> Graph Analysis
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Bookings -->
+{% if recent_bookings %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-clock"></i> Recent Bookings</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Hostel</th>
+                                <th>Room</th>
+                                <th>Date Booked</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in recent_bookings %}
+                            <tr>
+                                <td>{{ booking.student_name }}</td>
+                                <td>{{ booking.hostel_name }}</td>
+                                <td>{{ booking.room_number }}</td>
+                                <td>{{ booking.date_booked_str or (booking.date_booked.strftime('%Y-%m-%d %H:%M') if booking.date_booked else 'N/A') }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if booking.status == 'active' else 'danger' }}">
+                                        {{ booking.status.title() }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Available Rooms -->
+{% if available_rooms %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bed"></i> Available Rooms</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Hostel</th>
+                                <th>Room</th>
+                                <th>Capacity</th>
+                                <th>Available Beds</th>
+                                <th>Location</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for room in available_rooms[:10] %}
+                            <tr>
+                                <td>{{ room.hostel_name }}</td>
+                                <td>{{ room.room_number }}</td>
+                                <td>{{ room.capacity }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if room.available_beds > 0 else 'danger' }}">
+                                        {{ room.available_beds }}
+                                    </span>
+                                </td>
+                                <td>{{ room.location }}</td>
+                                <td>
+                                    {% if room.available_beds > 0 %}
+                                    <a href="{{ url_for('main.book') }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-calendar-plus"></i> Book
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">Full</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if available_rooms|length > 10 %}
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('main.rooms') }}" class="btn btn-outline-primary">
+                        View All Rooms
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- System Features -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-cogs"></i> System Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-database"></i> Database Features</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Normalized Schema (3NF+)</li>
+                            <li><i class="fas fa-check text-success"></i> Direct SQL Operations</li>
+                            <li><i class="fas fa-check text-success"></i> Triggers & Constraints</li>
+                            <li><i class="fas fa-check text-success"></i> Query Optimization</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-shield-alt"></i> Transaction Control</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> ACID Properties</li>
+                            <li><i class="fas fa-check text-success"></i> Concurrency Control</li>
+                            <li><i class="fas fa-check text-success"></i> Lock Management</li>
+                            <li><i class="fas fa-check text-success"></i> Deadlock Prevention</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-project-diagram"></i> Graph Theory</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Dijkstra Algorithm</li>
+                            <li><i class="fas fa-check text-success"></i> Path Finding</li>
+                            <li><i class="fas fa-check text-success"></i> Connectivity Analysis</li>
+                            <li><i class="fas fa-check text-success"></i> Centrality Measures</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

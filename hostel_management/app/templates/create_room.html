@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Add Room - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4"><i class="fas fa-door-open"></i> Add Room</h1>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-bed"></i> Room Details</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="hostel_id" class="form-label">Hostel *</label>
+                        <select id="hostel_id" name="hostel_id" class="form-select" required>
+                            <option value="">Choose a hostel...</option>
+                            {% for h in hostels %}
+                            <option value="{{ h.hostel_id }}">{{ h.name }} ({{ h.location }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="room_number" class="form-label">Room Number *</label>
+                        <input type="text" id="room_number" name="room_number" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="capacity" class="form-label">Capacity *</label>
+                        <input type="number" id="capacity" name="capacity" class="form-control" min="1" required>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                        <a href="{{ url_for('main.rooms') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

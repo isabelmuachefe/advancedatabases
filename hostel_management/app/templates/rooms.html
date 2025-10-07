@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Rooms - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-bed"></i> Rooms
+        </h1>
+        <p class="lead">View and manage room availability across all hostels.</p>
+    </div>
+</div>
+
+<!-- Filter Options -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter"></i> Filter Options
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-6">
+                        <label for="hostel_id" class="form-label">Filter by Hostel</label>
+                        <select class="form-select" id="hostel_id" name="hostel_id">
+                            <option value="">All Hostels</option>
+                            {% for hostel in hostels %}
+                            <option value="{{ hostel.hostel_id }}" 
+                                    {{ 'selected' if selected_hostel == hostel.hostel_id }}>
+                                {{ hostel.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="availability" class="form-label">Availability</label>
+                        <select class="form-select" id="availability" name="availability">
+                            <option value="">All Rooms</option>
+                            <option value="available">Available Only</option>
+                            <option value="full">Full Only</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('main.rooms') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rooms List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-list"></i> Rooms
+                    {% if selected_hostel %}
+                        - {{ hostels|selectattr('hostel_id', 'equalto', selected_hostel)|map(attribute='name')|first }}
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if rooms %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Room ID</th>
+                                <th>Hostel</th>
+                                <th>Room Number</th>
+                                <th>Capacity</th>
+                                <th>Available Beds</th>
+                                <th>Occupancy</th>
+                                <th>Location</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for room in rooms %}
+                            <tr>
+                                <td>{{ room.room_id }}</td>
+                                <td>
+                                    <strong>{{ room.hostel_name }}</strong>
+                                </td>
+                                <td>{{ room.room_number }}</td>
+                                <td>{{ room.capacity }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if room.available_beds > 0 else 'danger' }}">
+                                        {{ room.available_beds }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        {% set occupancy_percent = ((room.capacity - room.available_beds) / room.capacity * 100) if room.capacity > 0 else 0 %}
+                                        <div class="progress-bar bg-{{ 'success' if occupancy_percent < 50 else 'warning' if occupancy_percent < 80 else 'danger' }}" 
+                                             style="width: {{ occupancy_percent }}%">
+                                            {{ "%.1f"|format(occupancy_percent) }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ room.location }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        {% if room.available_beds > 0 %}
+                                        <a href="{{ url_for('main.book') }}?room_id={{ room.room_id }}" 
+                                           class="btn btn-sm btn-success">
+                                            <i class="fas fa-calendar-plus"></i> Book
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted">Full</span>
+                                        {% endif %}
+                                        <button type="button" class="btn btn-sm btn-info" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#roomModal{{ room.room_id }}">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-bed fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No rooms found</h5>
+                    <p class="text-muted">
+                        {% if selected_hostel %}
+                            No rooms found for the selected hostel.
+                        {% else %}
+                            No rooms found in the system.
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Room Details Modals -->
+{% for room in rooms %}
+<div class="modal fade" id="roomModal{{ room.room_id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-bed"></i> Room {{ room.room_number }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Room Information</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Room ID:</strong></td>
+                                <td>{{ room.room_id }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Hostel:</strong></td>
+                                <td>{{ room.hostel_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Room Number:</strong></td>
+                                <td>{{ room.room_number }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Capacity:</strong></td>
+                                <td>{{ room.capacity }} beds</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Available Beds:</strong></td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if room.available_beds > 0 else 'danger' }}">
+                                        {{ room.available_beds }}
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Occupied Beds:</strong></td>
+                                <td>{{ room.capacity - room.available_beds }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Location:</strong></td>
+                                <td>{{ room.location }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                {% if room.available_beds > 0 %}
+                <a href="{{ url_for('main.book') }}?room_id={{ room.room_id }}" 
+                   class="btn btn-success">
+                    <i class="fas fa-calendar-plus"></i> Book This Room
+                </a>
+                {% endif %}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Database Information -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-database"></i> Database Features
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Optimization Features:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Indexed Queries on hostel_id</li>
+                            <li><i class="fas fa-check text-success"></i> Indexed Queries on available_beds</li>
+                            <li><i class="fas fa-check text-success"></i> Partial Indexes for Available Rooms</li>
+                            <li><i class="fas fa-check text-success"></i> Composite Indexes for Performance</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Data Integrity:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Foreign Key Constraints</li>
+                            <li><i class="fas fa-check text-success"></i> Check Constraints on Capacity</li>
+                            <li><i class="fas fa-check text-success"></i> Triggers for Bed Updates</li>
+                            <li><i class="fas fa-check text-success"></i> Unique Constraints</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add interactivity for room filtering
+    document.addEventListener('DOMContentLoaded', function() {
+        const availabilitySelect = document.getElementById('availability');
+        const tableRows = document.querySelectorAll('tbody tr');
+        
+        // Filter rows based on availability
+        function filterRows() {
+            const availability = availabilitySelect.value;
+            tableRows.forEach(row => {
+                const availableBeds = parseInt(row.querySelector('td:nth-child(5) .badge').textContent);
+                let show = true;
+                
+                if (availability === 'available' && availableBeds === 0) {
+                    show = false;
+                } else if (availability === 'full' && availableBeds > 0) {
+                    show = false;
+                }
+                
+                row.style.display = show ? '' : 'none';
+            });
+        }
+        
+        availabilitySelect.addEventListener('change', filterRows);
+        
+        // Add click handlers for better UX
+        tableRows.forEach(row => {
+            row.addEventListener('click', function() {
+                // Highlight selected row
+                tableRows.forEach(r => r.classList.remove('table-active'));
+                this.classList.add('table-active');
+            });
+        });
+    });
+</script>
+{% endblock %}

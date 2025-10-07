@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Graph Analysis - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-project-diagram"></i> Graph Analysis
+        </h1>
+        <p class="lead">Advanced graph theory analysis of hostel network connectivity and pathfinding.</p>
+    </div>
+</div>
+
+<!-- Shortest Path Calculator -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-route"></i> Shortest Path Calculator
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="start_hostel" class="form-label">Start Hostel</label>
+                        <select class="form-select" id="start_hostel">
+                            <option value="">Select start hostel...</option>
+                            {% for hostel in hostels %}
+                            <option value="{{ hostel.hostel_id }}">{{ hostel.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="end_hostel" class="form-label">End Hostel</label>
+                        <select class="form-select" id="end_hostel">
+                            <option value="">Select end hostel...</option>
+                            {% for hostel in hostels %}
+                            <option value="{{ hostel.hostel_id }}">{{ hostel.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="button" class="btn btn-primary w-100" id="calculatePath">
+                            <i class="fas fa-calculator"></i> Calculate Path
+                        </button>
+                    </div>
+                </div>
+                <div id="pathResult" class="mt-3" style="display: none;">
+                    <h6>Shortest Path Result:</h6>
+                    <div id="pathDetails"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Network Analysis -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-network"></i> Hostel Connectivity
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if connectivity %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Hostel</th>
+                                <th>Connections</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in connectivity %}
+                            <tr>
+                                <td>{{ item.hostel_name }}</td>
+                                <td>{{ item.connection_count }}</td>
+                                <td>
+                                    <div class="progress" style="height: 15px;">
+                                        <div class="progress-bar" style="width: {{ item.connectivity_score }}%">
+                                            {{ item.connectivity_score }}%
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No connectivity data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-sitemap"></i> Central Hostels
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if central_hostels %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Hostel</th>
+                                <th>Score</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in central_hostels[:5] %}
+                            <tr>
+                                <td>{{ item.centrality_rank }}</td>
+                                <td>{{ item.hostel_name }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ item.betweenness_score }}</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No centrality data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Network Visualization -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-project-diagram"></i> Network Visualization
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="networkGraph" style="height: 400px; border: 1px solid #dee2e6; border-radius: 0.375rem;">
+                    <div class="d-flex align-items-center justify-content-center h-100">
+                        <div class="text-center">
+                            <i class="fas fa-project-diagram fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Network Graph</h5>
+                            <p class="text-muted">Interactive network visualization would be implemented here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hostel Links -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-link"></i> Hostel Connections
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if links %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>From Hostel</th>
+                                <th>To Hostel</th>
+                                <th>Distance</th>
+                                <th>Connection Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for link in links %}
+                            <tr>
+                                <td>{{ link.hostel_a_name }}</td>
+                                <td>{{ link.hostel_b_name }}</td>
+                                <td>{{ link.distance }} km</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if link.distance < 2 else 'warning' if link.distance < 3 else 'info' }}">
+                                        {{ 'Close' if link.distance < 2 else 'Medium' if link.distance < 3 else 'Far' }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No hostel connections found</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Graph Theory Information -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-brain"></i> Graph Theory Implementation
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Algorithms Implemented:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Dijkstra's Shortest Path</li>
+                            <li><i class="fas fa-check text-success"></i> Connected Components</li>
+                            <li><i class="fas fa-check text-success"></i> Betweenness Centrality</li>
+                            <li><i class="fas fa-check text-success"></i> Network Density Analysis</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Database Features:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Adjacency List Storage</li>
+                            <li><i class="fas fa-check text-success"></i> Recursive CTEs</li>
+                            <li><i class="fas fa-check text-success"></i> Stored Procedures</li>
+                            <li><i class="fas fa-check text-success"></i> Graph Indexes</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Performance Optimizations:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Bidirectional Indexes</li>
+                            <li><i class="fas fa-check text-success"></i> Distance-based Indexes</li>
+                            <li><i class="fas fa-check text-success"></i> Query Optimization</li>
+                            <li><i class="fas fa-check text-success"></i> Caching Strategies</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const calculateBtn = document.getElementById('calculatePath');
+        const pathResult = document.getElementById('pathResult');
+        const pathDetails = document.getElementById('pathDetails');
+        
+        // Calculate shortest path
+        calculateBtn.addEventListener('click', function() {
+            const startHostel = document.getElementById('start_hostel').value;
+            const endHostel = document.getElementById('end_hostel').value;
+            
+            if (!startHostel || !endHostel) {
+                alert('Please select both start and end hostels.');
+                return;
+            }
+            
+            if (startHostel === endHostel) {
+                alert('Start and end hostels must be different.');
+                return;
+            }
+            
+            // Show loading state
+            calculateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Calculating...';
+            calculateBtn.disabled = true;
+            
+            // Make API call
+            fetch('/api/shortest_path', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    start_hostel_id: parseInt(startHostel),
+                    end_hostel_id: parseInt(endHostel)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Display results
+                if (data.path && data.path.length > 0) {
+                    let html = '<div class="alert alert-success">';
+                    html += '<h6>Path Found:</h6>';
+                    html += '<ol>';
+                    data.path.forEach((step, index) => {
+                        html += `<li>${step.hostel_name} (${step.distance_from_start} km from start)</li>`;
+                    });
+                    html += '</ol>';
+                    html += `<p><strong>Total Distance:</strong> ${data.path[data.path.length - 1].total_distance} km</p>`;
+                    html += '</div>';
+                    pathDetails.innerHTML = html;
+                } else {
+                    pathDetails.innerHTML = '<div class="alert alert-warning">No path found between the selected hostels.</div>';
+                }
+                pathResult.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                pathDetails.innerHTML = `<div class="alert alert-danger">Error calculating path: ${error.message}</div>`;
+                pathResult.style.display = 'block';
+            })
+            .finally(() => {
+                // Reset button
+                calculateBtn.innerHTML = '<i class="fas fa-calculator"></i> Calculate Path';
+                calculateBtn.disabled = false;
+            });
+        });
+        
+        // Add some interactivity to the network visualization
+        const networkGraph = document.getElementById('networkGraph');
+        networkGraph.addEventListener('click', function() {
+            // This would integrate with a real graph visualization library like D3.js
+            console.log('Network graph clicked - would show interactive visualization');
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+/* Modern, clean theme overrides */
+
+body {
+    background-color: #f5f7fb;
+}
+
+.navbar {
+    background: linear-gradient(135deg, #da291c 0%, #da291c 100%);
+    border-bottom: none;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+}
+
+.card {
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(149, 157, 165, 0.2);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #da291c 0%, #da291c 100%);
+    border-bottom: none;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #da291c 0%, #8f94fb 100%);
+    border: none;
+}
+
+.btn-primary:hover {
+    filter: brightness(0.95);
+}
+
+.stats-card {
+    background: linear-gradient(135deg, #43cea2 0%, #da291c 100%) !important;
+}
+
+.footer {
+    background: #ffffff;
+}
+
+.table thead th {
+    background: #ffffff !important;
+}
+
+/* Smooth hover for table rows */
+.table tbody tr:hover {
+    background: #ffffff;
+}
+
+/* Alerts with subtle shadow */
+.alert {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+
+

@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+
+{% block title %}Book Room - Hostel Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4">
+            <i class="fas fa-calendar-plus"></i> Book Room
+        </h1>
+        <p class="lead">Create a new room booking for a student.</p>
+    </div>
+</div>
+
+<!-- Booking Form -->
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-form"></i> Booking Form
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="bookingForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="student_id" class="form-label">Select Student *</label>
+                            <select class="form-select" id="student_id" name="student_id" required>
+                                <option value="">Choose a student...</option>
+                                {% for student in students %}
+                                <option value="{{ student.student_id }}">
+                                    {{ student.name }} ({{ student.student_no }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Select the student who will be booking the room</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="room_id" class="form-label">Select Room *</label>
+                            <select class="form-select" id="room_id" name="room_id" required>
+                                <option value="">Choose a room...</option>
+                                {% for room in rooms %}
+                                <option value="{{ room.room_id }}" 
+                                        data-hostel="{{ room.hostel_name }}"
+                                        data-available="{{ room.available_beds }}"
+                                        data-capacity="{{ room.capacity }}">
+                                    {{ room.hostel_name }} - Room {{ room.room_number }}
+                                    ({{ room.available_beds }}/{{ room.capacity }} beds available)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Select an available room</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                <strong>Note:</strong> Room booking saves directly to the database, with constraints and triggers ensuring consistency.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-calendar-plus"></i> Create Booking
+                            </button>
+                            <a href="{{ url_for('main.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Home
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Room Information Panel -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle"></i> Room Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="roomInfo">
+                    <p class="text-muted">Select a room to view details</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Available Rooms Summary -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bed"></i> Available Rooms
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="text-center">
+                            <div class="h4 text-success">{{ rooms|selectattr('available_beds', 'gt', 0)|list|length }}</div>
+                            <div class="text-muted">Available</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-center">
+                            <div class="h4 text-danger">{{ rooms|selectattr('available_beds', 'eq', 0)|list|length }}</div>
+                            <div class="text-muted">Full</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Database Features Information -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-database"></i> Database Features Used
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Direct Database Operations:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Direct SQL Inserts</li>
+                            <li><i class="fas fa-check text-success"></i> Data Validation via Constraints</li>
+                            <li><i class="fas fa-check text-success"></i> Availability Checking</li>
+                            <li><i class="fas fa-check text-success"></i> Error Handling</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Transaction Control:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> ACID Properties</li>
+                            <li><i class="fas fa-check text-success"></i> Concurrency Control</li>
+                            <li><i class="fas fa-check text-success"></i> Lock Management</li>
+                            <li><i class="fas fa-check text-success"></i> Rollback on Error</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Triggers & Constraints:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Auto-update Available Beds</li>
+                            <li><i class="fas fa-check text-success"></i> Capacity Validation</li>
+                            <li><i class="fas fa-check text-success"></i> Foreign Key Constraints</li>
+                            <li><i class="fas fa-check text-success"></i> Audit Logging</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const roomSelect = document.getElementById('room_id');
+        const roomInfo = document.getElementById('roomInfo');
+        
+        // Update room information when room is selected
+        roomSelect.addEventListener('change', function() {
+            const selectedOption = this.options[this.selectedIndex];
+            if (selectedOption.value) {
+                const hostel = selectedOption.dataset.hostel;
+                const available = selectedOption.dataset.available;
+                const capacity = selectedOption.dataset.capacity;
+                const occupied = capacity - available;
+                
+                roomInfo.innerHTML = `
+                    <h6>${hostel}</h6>
+                    <table class="table table-sm">
+                        <tr>
+                            <td><strong>Available Beds:</strong></td>
+                            <td><span class="badge bg-${available > 0 ? 'success' : 'danger'}">${available}</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Occupied Beds:</strong></td>
+                            <td>${occupied}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Capacity:</strong></td>
+                            <td>${capacity}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Occupancy:</strong></td>
+                            <td>
+                                <div class="progress" style="height: 15px;">
+                                    <div class="progress-bar bg-${occupied/capacity < 0.5 ? 'success' : occupied/capacity < 0.8 ? 'warning' : 'danger'}" 
+                                         style="width: ${(occupied/capacity * 100).toFixed(1)}%">
+                                        ${(occupied/capacity * 100).toFixed(1)}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+                `;
+            } else {
+                roomInfo.innerHTML = '<p class="text-muted">Select a room to view details</p>';
+            }
+        });
+        
+        // Form validation
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            const studentId = document.getElementById('student_id').value;
+            const roomId = document.getElementById('room_id').value;
+            
+            if (!studentId || !roomId) {
+                e.preventDefault();
+                alert('Please select both a student and a room.');
+                return false;
+            }
+            
+            // Check if room is available
+            const selectedRoom = document.getElementById('room_id').options[document.getElementById('room_id').selectedIndex];
+            const available = parseInt(selectedRoom.dataset.available);
+            
+            if (available <= 0) {
+                e.preventDefault();
+                alert('Selected room is not available. Please choose another room.');
+                return false;
+            }
+        });
+        
+        // Filter rooms by availability
+        function filterAvailableRooms() {
+            const options = roomSelect.options;
+            for (let i = 1; i < options.length; i++) {
+                const available = parseInt(options[i].dataset.available);
+                if (available <= 0) {
+                    options[i].style.color = '#dc3545';
+                    options[i].textContent += ' (FULL)';
+                }
+            }
+        }
+        
+        filterAvailableRooms();
+    });
+</script>
+{% endblock %}
